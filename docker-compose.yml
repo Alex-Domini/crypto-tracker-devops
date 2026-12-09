@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      -postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -25,6 +25,7 @@ services:
 
   api:
     build: .
+    image: crypto-tracker-app
     restart: unless-stopped
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     env_file:
@@ -39,10 +40,18 @@ services:
   
   celery_worker:
     build: .
+    image: crypto-tracker-app
     restart: unless-stopped
-    command: celery -A app.celery_app:celery_app worker --loglevel=info
+    command: celery -A app.celery_app:celery_app beat --loglevel=info
     env_file:
       - .env
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
     depends_on:
       db:
         condition: service_healthy
