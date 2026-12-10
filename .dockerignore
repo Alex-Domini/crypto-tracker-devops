@@ -6,3 +6,4 @@ __pycache__
 .gitignore
 .env
 .vscode
+crypto-tracker-devops.code-workspace

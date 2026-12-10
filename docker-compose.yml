@@ -85,6 +85,11 @@ services:
     command: celery -A app.celery_app:celery_app worker --loglevel=info
     env_file:
       - .env
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.celery_app:celery_app inspect ping -d celery@$$HOSTNAME"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     depends_on:
       db:
         condition: service_healthy

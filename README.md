@@ -1,6 +1,6 @@
 # Crypto Price Tracker
 
-Приложение периодически получает цены `BTC_USD` и `ETH_USD` с биржи Deribit, сохраняет их в PostgreSQL и предоставляет REST API для чтения данных.
+Приложение периодически получает цены `BTCUSDT` и `ETHUSDT` с биржи Binance, сохраняет их в PostgreSQL и предоставляет REST API для чтения данных.
 
 ## Стек
 
@@ -35,7 +35,7 @@ Crypto_test
 │  ├─ schemas
 │  │  └─ price.py
 │  ├─ services
-│  │  ├─ deribit_client.py
+│  │  ├─ binance_client.py
 │  │  └─ price_service.py
 │  └─ tasks
 │     └─ price_tasks.py
@@ -147,7 +147,7 @@ GET /prices/date_range?ticker=BTC_USD&date_from=2026-05-01&date_to=2026-05-10
 
 ## Архитектурные решения
 
-**DeribitClient** — отдельный класс для работы с внешним API биржи. Изолирует HTTP-логику от бизнес-логики.
+**BinanceClient** — отдельный класс для работы с внешним API биржи. Изолирует HTTP-логику от бизнес-логики.
 
 **Repository / Service** — `PriceRepository` отвечает за SQL-запросы, `PriceService` — за сценарий получения и сохранения цен. Снижает связность и упрощает тестирование.
 

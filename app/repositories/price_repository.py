@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.price import Price
@@ -17,6 +17,19 @@ class PriceRepository:
             timestamp=timestamp,
         )
         self.session.add(price_obj)
+        # Отправляем запись в БД, чтобы она получила id перед подсчетом
+        await self.session.flush()
+
+        # Находим id 100-й с конца записи во всей таблице
+        subquery = (
+            select(Price.id)
+            .order_by(desc(Price.id))
+            .offset(99)
+            .limit(1)
+            .scalar_subquery()
+        )
+        # Удаляем всё, что было добавлено раньше этой 100-й записи
+        await self.session.execute(delete(Price).where(Price.id < subquery))
         await self.session.commit()
         await self.session.refresh(price_obj)
         return price_obj

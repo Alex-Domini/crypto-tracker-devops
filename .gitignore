@@ -8,3 +8,4 @@ __pycache__/
 celerybeat-schedule
 celerybeat-schedule-shm
 celerybeat-schedule-wal
+crypto-tracker-devops.code-workspace
