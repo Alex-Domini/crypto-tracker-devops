@@ -5,22 +5,22 @@ from typing import Protocol
 
 from app.models.price import Price
 from app.repositories.price_repository import PriceRepository
-from app.services.deribit_client import DeribitClient
+from app.services.binance_client import BinanceClient
 
 
 class PriceRepositoryProtocol(Protocol):
     async def create(self, ticker: str, price: Decimal, timestamp: int) -> Price: ...
 
 
-class DeribitClientProtocol(Protocol):
+class BinanceClientProtocol(Protocol):
     async def get_index_price(self, index_name: str) -> Decimal: ...
 
 
 class PriceService:
-    INDEX_NAMES = ("BTC_USD", "ETH_USD")
+    INDEX_NAMES = ("BTCUSDT", "ETHUSDT")
 
     def __init__(
-        self, repository: PriceRepositoryProtocol, client: DeribitClientProtocol
+        self, repository: PriceRepositoryProtocol, client: BinanceClientProtocol
     ) -> None:
         self.repository = repository
         self.client = client

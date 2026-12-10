@@ -6,7 +6,7 @@ import pytest
 from app.services.price_service import PriceService
 
 
-class FakeDeribitClient:
+class FakeBinanceClient:
     async def get_index_price(self, index_name: str) -> Decimal:
         prices = {
             "BTC_USD": Decimal("70000.00"),
@@ -34,7 +34,7 @@ class FakePriceRepository:
 
 @pytest.mark.asyncio
 async def test_fetch_and_save_prices_returns_two_saved_prices():
-    client = FakeDeribitClient()
+    client = FakeBinanceClient()
     repository = FakePriceRepository()
     service = PriceService(repository=repository, client=client)
 

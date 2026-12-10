@@ -6,7 +6,7 @@ from app.celery_app import celery_app
 from app.core.db import AsyncSessionLocal, engine
 
 from app.repositories.price_repository import PriceRepository
-from app.services.deribit_client import DeribitClient
+from app.services.binance_client import BinanceClient
 from app.services.price_service import PriceService
 
 logger = logging.getLogger(__name__)
@@ -17,8 +17,8 @@ async def _run_fetch_and_save_prices() -> None:
         async with AsyncSessionLocal() as session:
             async with httpx.AsyncClient() as client:
                 repository = PriceRepository(session)
-                deribit_client = DeribitClient(client)
-                service = PriceService(repository, deribit_client)
+                binance_client = BinanceClient(client)
+                service = PriceService(repository, binance_client)
 
                 saved_prices = await service.fetch_and_save_prices()
 
