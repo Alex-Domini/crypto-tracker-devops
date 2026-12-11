@@ -1,22 +1,32 @@
-# Crypto Price Tracker
+# Crypto Tracker DevOps
 
 Приложение периодически получает цены `BTCUSDT` и `ETHUSDT` с биржи Binance, сохраняет их в PostgreSQL и предоставляет REST API для чтения данных.
 
-## Стек
+## Infrastructure & DevOps:
 
+- Linux (Ubuntu Server)
+- Docker
+- Docker Compose
+
+## Backend:
 - Python 
-- FastAPI 
-- PostgreSQL 
+- FastAPI  
 - SQLAlchemy
 - Alembic
-- Celery 
-- Redis
 - httpx
+
+## Database & Message Broker:
+- PostgreSQL
+- Redis
+
+## Background Tasks:
+- Celery Worker
+- Celery Beat
 
 ## Структура проекта
 
 ```
-Crypto_test
+crypto-tracker-devops
 ├─ alembic.ini
 ├─ app
 │  ├─ api
@@ -46,61 +56,57 @@ Crypto_test
 │  └─ versions
 │     ├─ 17f51225672e_create_price_table.py
 │     └─ e4865aa9c146_change_price_scale_to_2.py
-├─ README.md
-└─ requirements.txt
+├── .env.example
+├── .gitignore
+├── .dockerignore
+├── Dockerfile
+├── docker-compose.yml
+├── alembic.ini
+├── requirements.txt
+└── README.md
 ```
 
-## Локальный запуск
-
-## Переменные окружения
-
-Создать `.env` и заполнить:
-
+## .env.example
 ```
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=password
-POSTGRES_HOST=localhost
+POSTGRES_HOST=db
 POSTGRES_PORT=5432
 POSTGRES_DB=crypto_db
-REDIS_URL=redis://localhost:6379/0
+REDIS_URL=redis://redis:6379/0
 ```
 
-**Требования:** Python 3.11+, PostgreSQL, Redis
-Перед запуском приложения убедитесь, что PostgreSQL и Redis запущены локально.
+# Развёртывание
 
+## Требования:
+- Git
+- Docker Engine или Docker Desktop
+- Docker Compose v2
+
+**Для запуска:** 
+После этого приложение будет получать цены каждую минуту.
 ```bash
-git clone https://github.com/Alex-Domini/crypto_test.git 
-cd crypto_test
+git clone https://github.com/Alex-Domini/crypto-tracker-devops.git  # Клонирование репозитория
+cd crypto-tracker-devops  # Переход в директорию проекта
+cp .env.example .env  # Создание файла переменных окружения
+docker compose up -d --build  # Сборка образов и запуск контейнеров
+docker compose ps  # Проверка состояния контейнеров
+docker compose logs -f  # Просмотр логов приложения
+```
 
-python -m venv .venv
-
-# Linux / macOS
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-
-pip install -r requirements.txt
-
-Применить миграции Alembic:
-- alembic upgrade head
-
-uvicorn app.main:app --reload
+**Управление контейнерами**
+```bash
+docker compose ps  # Проверка состояния контейнеров
+docker compose logs -f  # Просмотр логов в реальном времени
+docker compose restart  # Перезапуск сервисов
+docker compose stop  # Остановка сервисов
+docker compose start  # Запуск остановленных сервисов
+docker compose down  # Остановка и удаление контейнеров и сетей проекта
+docker compose top  # Просмотр процессов внутри контейнеров
+docker stats  # Мониторинг потребления ресурсов контейнерами
 ```
 
 Документация API: http://127.0.0.1:8000/docs
-
-## Celery
-
-В двух отдельных терминалах:
-
-```bash
-# На Windows worker запускается с `--pool=solo`.
-- celery -A app.celery_app:celery_app worker --loglevel=info --pool=solo
-- celery -A app.celery_app:celery_app beat --loglevel=info
-```
-
-После этого приложение будет получать цены каждую минуту.
 
 ## API
 
@@ -109,13 +115,13 @@ uvicorn app.main:app --reload
 Вся история цен по тикеру.
 
 ```
-GET /prices/history?ticker=BTC_USD
+GET /prices/history?ticker=BTCUSDT
 ```
 
 ```json
 [
-  { "ticker": "BTC_USD", "price": 67423.5, "timestamp": 1746613200 },
-  { "ticker": "BTC_USD", "price": 67318.0, "timestamp": 1746613140 }
+  { "ticker": "BTCUSDT", "price": 67423.5, "timestamp": 1746613200 },
+  { "ticker": "BTCUSDT", "price": 67318.0, "timestamp": 1746613140 }
 ]
 ```
 
@@ -124,11 +130,11 @@ GET /prices/history?ticker=BTC_USD
 Последняя цена по тикеру.
 
 ```
-GET /prices/latest?ticker=ETH_USD
+GET /prices/latest?ticker=ETHUSDT
 ```
 
 ```json
-{ "ticker": "ETH_USD", "price": 3182.75, "timestamp": 1746613200 }
+{ "ticker": "ETHUSDT", "price": 3182.75, "timestamp": 1746613200 }
 ```
 
 ### GET /prices/date_range
@@ -136,12 +142,12 @@ GET /prices/latest?ticker=ETH_USD
 Цены по тикеру в диапазоне дат.
 
 ```
-GET /prices/date_range?ticker=BTC_USD&date_from=2026-05-01&date_to=2026-05-10
+GET /prices/date_range?ticker=BTCUSDT&date_from=2026-05-01&date_to=2026-05-10
 ```
 
 ```json
 [
-  { "ticker": "BTC_USD", "price": 67423.5, "timestamp": 1746613200 }
+  { "ticker": "BTCUSDT", "price": 67423.5, "timestamp": 1746613200 }
 ]
 ```
 
